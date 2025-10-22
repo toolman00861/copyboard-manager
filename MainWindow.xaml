@@ -9,6 +9,7 @@
         xmlns:controls="clr-namespace:CopyboardManager.Controls"
         mc:Ignorable="d"
         Title="剪贴板管理器" Height="600" Width="800" 
+        MinHeight="400" MinWidth="600"
         WindowStartupLocation="CenterScreen" 
         Loaded="Window_Loaded"
         Closing="Window_Closing"
@@ -26,7 +27,7 @@
                 IsSelected="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListViewItem}}"
                 CopyCommand="{Binding DataContext.CopyCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                 DeleteCommand="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                Margin="5,3"/>
+                Margin="0,2"/>
         </DataTemplate>
     </Window.Resources>
     
@@ -76,14 +77,14 @@
                   ItemTemplate="{StaticResource ClipboardItemTemplate}"
                   BorderThickness="0"
                   Background="Transparent"
-                  Padding="10,5"
+                  Padding="15,10"
                   ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                   ScrollViewer.VerticalScrollBarVisibility="Auto">
             <ListView.ItemContainerStyle>
                 <Style TargetType="ListViewItem" BasedOn="{StaticResource ClipboardItemStyle}">
                     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                     <Setter Property="Padding" Value="0" />
-                    <Setter Property="Margin" Value="0,3" />
+                    <Setter Property="Margin" Value="0,2" />
                 </Style>
             </ListView.ItemContainerStyle>
         </ListView>
@@ -108,10 +109,12 @@
                     <controls:AnimatedButton Content="删除选中项" 
                             Style="{StaticResource AnimatedSecondaryButtonStyle}"
                             Command="{Binding DeleteCommand}"
-                            Margin="0,0,10,0"/>
+                            Margin="0,0,10,0"
+                            MinWidth="80"/>
                     <controls:AnimatedButton Content="复制选中项" 
                             Style="{StaticResource AnimatedDefaultButtonStyle}"
-                            Command="{Binding CopyCommand}"/>
+                            Command="{Binding CopyCommand}"
+                            MinWidth="80"/>
                 </StackPanel>
             </Grid>
         </Border>

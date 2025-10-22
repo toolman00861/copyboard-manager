@@ -2,6 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 using System.Windows.Input;
 using CopyboardManager.Models;
 using CopyboardManager.Services;
@@ -69,6 +70,18 @@ namespace CopyboardManager.ViewModels
 
             // 订阅剪贴板变化事件
             _clipboardService.ClipboardChanged += OnClipboardChanged;
+
+            // 异步加载历史记录
+            _ = LoadHistoryAsync();
+        }
+
+        /// <summary>
+        /// 异步加载历史记录
+        /// </summary>
+        private async Task LoadHistoryAsync()
+        {
+            await _clipboardService.LoadHistoryAsync();
+            OnPropertyChanged(nameof(ClipboardHistory));
         }
 
         /// <summary>

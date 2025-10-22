@@ -2,6 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Runtime.InteropServices;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Interop;
 using CopyboardManager.Models;
@@ -23,6 +24,9 @@ namespace CopyboardManager.Services
 
         // 最大历史记录数
         private readonly int _maxHistoryItems;
+
+        // JSON持久化服务
+        private readonly JsonPersistenceService _persistenceService;
 
         // 单例实例
         private static ClipboardService _instance;
@@ -61,6 +65,7 @@ namespace CopyboardManager.Services
         {
             ClipboardHistory = new ObservableCollection<ClipboardItem>();
             _maxHistoryItems = 50; // 默认最大历史记录数
+            _persistenceService = new JsonPersistenceService();
         }
 
         /// <summary>
@@ -139,10 +144,10 @@ namespace CopyboardManager.Services
                     {
                         // 创建新的剪贴板项目
                         var clipboardItem = new ClipboardItem(text, ClipboardContentType.Text);
-                        
+
                         // 添加到历史记录
                         AddToHistory(clipboardItem);
-                        
+
                         // 触发事件
                         ClipboardChanged?.Invoke(this, clipboardItem);
                     }
@@ -160,7 +165,7 @@ namespace CopyboardManager.Services
         /// 添加项目到历史记录
         /// </summary>
         /// <param name="item">剪贴板项目</param>
-        private void AddToHistory(ClipboardItem item)
+        private async void AddToHistory(ClipboardItem item)
         {
             // 检查是否已存在相同内容
             for (int i = 0; i < ClipboardHistory.Count; i++)
@@ -181,14 +186,18 @@ namespace CopyboardManager.Services
             {
                 ClipboardHistory.RemoveAt(ClipboardHistory.Count - 1);
             }
+
+            // 自动保存历史记录
+            await SaveHistoryAsync();
         }
 
         /// <summary>
         /// 清空历史记录
         /// </summary>
-        public void ClearHistory()
+        public async void ClearHistory()
         {
             ClipboardHistory.Clear();
+            await SaveHistoryAsync();
         }
 
         /// <summary>
@@ -218,6 +227,57 @@ namespace CopyboardManager.Services
                 SetClipboard(item.Content);
             }
             // 可以扩展支持其他类型
+        }
+
+        /// <summary>
+        /// 加载剪贴板历史记录
+        /// </summary>
+        public async Task LoadHistoryAsync()
+        {
+            try
+            {
+                var history = await _persistenceService.LoadClipboardHistoryAsync();
+                ClipboardHistory.Clear();
+                foreach (var item in history)
+                {
+                    ClipboardHistory.Add(item);
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"加载剪贴板历史记录错误: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 保存剪贴板历史记录
+        /// </summary>
+        public async Task SaveHistoryAsync()
+        {
+            try
+            {
+                await _persistenceService.SaveClipboardHistoryAsync(ClipboardHistory);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"保存剪贴板历史记录错误: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 清除历史记录并删除持久化文件
+        /// </summary>
+        public async Task ClearHistoryAsync()
+        {
+            ClipboardHistory.Clear();
+            try
+            {
+                await _persistenceService.ClearSavedHistoryAsync();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"清除持久化历史记录错误: {ex.Message}");
+            }
         }
 
         #region Win32 API
