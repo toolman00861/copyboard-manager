@@ -1,0 +1,119 @@
+<Window x:Class="CopyboardManager.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:CopyboardManager"
+        xmlns:viewmodels="clr-namespace:CopyboardManager.ViewModels"
+        xmlns:models="clr-namespace:CopyboardManager.Models"
+        xmlns:controls="clr-namespace:CopyboardManager.Controls"
+        mc:Ignorable="d"
+        Title="剪贴板管理器" Height="600" Width="800" 
+        WindowStartupLocation="CenterScreen" 
+        Loaded="Window_Loaded"
+        Closing="Window_Closing"
+        Background="{StaticResource BackgroundBrush}"
+        FontFamily="Microsoft YaHei UI">
+    
+    <Window.Resources>
+        <!-- 转换器 -->
+        <local:DateTimeToStringConverter x:Key="DateTimeToStringConverter" />
+        
+        <!-- 剪贴板项目模板 -->
+        <DataTemplate x:Key="ClipboardItemTemplate" DataType="{x:Type models:ClipboardItem}">
+            <controls:ClipboardItemControl 
+                ClipboardItem="{Binding}" 
+                IsSelected="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListViewItem}}"
+                CopyCommand="{Binding DataContext.CopyCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                DeleteCommand="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                Margin="5,3"/>
+        </DataTemplate>
+    </Window.Resources>
+    
+    <Window.DataContext>
+        <viewmodels:MainViewModel />
+    </Window.DataContext>
+    
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        
+        <!-- 标题栏 -->
+        <Border Grid.Row="0" 
+                Background="{StaticResource PrimaryBrush}" 
+                Padding="20,15">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="/Resources/clipboard.svg" 
+                           Width="24" 
+                           Height="24" 
+                           Margin="0,0,10,0"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <TextBlock Text="剪贴板历史记录" 
+                               Style="{StaticResource HeaderTextStyle}"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+                
+                <controls:AnimatedButton Grid.Column="1" 
+                        Content="清空历史" 
+                        Style="{StaticResource AnimatedDefaultButtonStyle}"
+                        Command="{Binding ClearHistoryCommand}"/>
+            </Grid>
+        </Border>
+        
+        <!-- 剪贴板历史列表 -->
+        <ListView Grid.Row="1" 
+                  ItemsSource="{Binding ClipboardHistory}" 
+                  SelectedItem="{Binding SelectedItem}"
+                  ItemTemplate="{StaticResource ClipboardItemTemplate}"
+                  BorderThickness="0"
+                  Background="Transparent"
+                  Padding="10,5"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                  ScrollViewer.VerticalScrollBarVisibility="Auto">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem" BasedOn="{StaticResource ClipboardItemStyle}">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Margin" Value="0,3" />
+                </Style>
+            </ListView.ItemContainerStyle>
+        </ListView>
+        
+        <!-- 底部状态栏 -->
+        <Border Grid.Row="2" 
+                Background="{StaticResource BackgroundLightBrush}" 
+                Padding="20,12"
+                BorderThickness="0,1,0,0"
+                BorderBrush="{StaticResource DividerBrush}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                
+                <TextBlock Text="剪贴板管理器 v1.0" 
+                           Style="{StaticResource StatusTextStyle}"
+                           VerticalAlignment="Center"/>
+                
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <controls:AnimatedButton Content="删除选中项" 
+                            Style="{StaticResource AnimatedSecondaryButtonStyle}"
+                            Command="{Binding DeleteCommand}"
+                            Margin="0,0,10,0"/>
+                    <controls:AnimatedButton Content="复制选中项" 
+                            Style="{StaticResource AnimatedDefaultButtonStyle}"
+                            Command="{Binding CopyCommand}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
